@@ -1,8 +1,488 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChiliCompass</title>
-<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;color:#1f2933}</style>
-</head>
-<body><main><h1>ChiliCompass</h1><p>The dashboard is coming soon.</p></main></body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>ChiliCompass</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <!-- GitHub Pages cannot send X-Frame-Options, so a framed copy (clickjacking) is
+         hidden here instead. A sandbox that blocks this script also blocks the app. -->
+    <style>html.framed{display:none!important}</style>
+    <script>
+      if (window.top !== window.self) document.documentElement.classList.add('framed');
+    </script>
+    <script type="module" crossorigin src="./assets/index-BAG3FLDV.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B8BsUgdw.css">
+  </head>
+  <body>
+    <div class="messages">
+      <p id="notice" class="notice" role="status"></p>
+      <p id="error" class="error" role="alert"></p>
+    </div>
+
+    <!-- Signed out: sign in, create an account, reset a password. -->
+    <div id="auth-screen" class="center-screen sd-page" hidden>
+      <div class="card auth-card">
+        <a class="brand" href="#/welcome">
+          <svg width="32" height="32" viewBox="0 0 28 28" aria-hidden="true">
+<rect width="28" height="28" rx="6.2" fill="#1B2A4A"></rect>
+<circle cx="14" cy="14" r="10.4" fill="none" stroke="#fff" stroke-width="1.9"></circle>
+<g transform="rotate(40 14 14)">
+<path d="M11.2 16.4C11 12.6 12.9 8.8 16.1 6.4C16.3 9.6 17 12.8 16.8 16.4A2.8 2.8 0 0 1 11.2 16.4Z" fill="#D0262D"></path>
+<circle cx="14" cy="16.3" r="1.7" fill="#3FAE52"></circle>
+<path d="M14 16.6l-.6 2.1" stroke="#3FAE52" stroke-width="1.1" stroke-linecap="round"></path>
+</g>
+</svg>
+          ChiliCompass
+        </a>
+        <div class="tabs" role="tablist">
+          <button type="button" id="tab-sign-in" class="tab" role="tab">Sign in</button>
+          <button type="button" id="tab-sign-up" class="tab" role="tab">Create account</button>
+        </div>
+
+        <form id="sign-in-form" class="stack" method="post" action="#" novalidate>
+          <label class="field">Email
+            <input id="sign-in-email" class="input" name="email" type="email" autocomplete="username" required />
+          </label>
+          <label class="field">Password
+            <input id="sign-in-password" class="input" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="button primary">Sign in</button>
+          <button type="button" id="show-reset" class="button outline">Forgot password?</button>
+        </form>
+
+        <form id="sign-up-form" class="stack" method="post" action="#" novalidate hidden>
+          <p class="muted">We will email you a link to confirm your address.</p>
+          <label class="field">Email
+            <input id="sign-up-email" class="input" name="email" type="email" autocomplete="username" required />
+          </label>
+          <label class="field">Password (8 or more characters)
+            <input id="sign-up-password" class="input" name="new-password" type="password" autocomplete="new-password" minlength="8" required />
+          </label>
+          <button type="submit" class="button primary">Create account</button>
+        </form>
+
+        <form id="reset-form" class="stack" method="post" action="#" novalidate hidden>
+          <p class="muted">We will email you a link to choose a new password.</p>
+          <label class="field">Email
+            <input id="reset-email" class="input" name="email" type="email" autocomplete="username" required />
+          </label>
+          <button type="submit" class="button primary">Send reset link</button>
+          <button type="button" id="back-to-sign-in" class="button outline">Back to sign in</button>
+        </form>
+
+        <!-- Shown when an email link has expired or was already used. -->
+        <form id="resend-form" class="stack" method="post" action="#" novalidate hidden>
+          <p class="muted">We will email you a link to choose a password and sign in.</p>
+          <label class="field">Email
+            <input id="resend-email" class="input" name="email" type="email" autocomplete="username" required />
+          </label>
+          <button type="submit" class="button primary">Send a new link</button>
+          <a class="button outline" href="#/signin">Back to sign in</a>
+        </form>
+      </div>
+      <a class="button outline sm" href="#/welcome">New to ChiliCompass? See how it works</a>
+      <p class="muted">By using ChiliCompass you accept the <a href="https://labuyo.app/chilicompass/terms/" target="_blank" rel="noopener">Terms</a> and <a href="https://labuyo.app/chilicompass/privacy/" target="_blank" rel="noopener">Privacy policy</a>.</p>
+    </div>
+
+    <!-- Shown after opening a password-reset link, and after a buyer's first sign-in link. -->
+    <div id="new-password-screen" class="center-screen sd-page" hidden>
+      <form id="new-password-form" class="card auth-card" method="post" action="#" novalidate hidden>
+        <h1 id="new-password-title">Choose a new password</h1>
+        <p id="new-password-intro" class="muted" hidden></p>
+        <input id="new-password-user" name="email" type="email" autocomplete="username" hidden />
+        <label class="field">New password (8 or more characters)
+          <input id="new-password" class="input" name="new-password" type="password" autocomplete="new-password" minlength="8" required />
+        </label>
+        <button type="submit" class="button primary">Save new password</button>
+      </form>
+    </div>
+
+    <!-- #/upgrade while signed out (the extension's Upgrade button): pay first, sign in by
+         email after. See buy.ts. -->
+    <div id="buy-screen" class="center-screen sd-page" hidden>
+      <div class="card auth-card">
+        <span class="brand">
+          <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+<rect width="28" height="28" rx="6.2" fill="#1B2A4A"></rect>
+<circle cx="14" cy="14" r="10.4" fill="none" stroke="#fff" stroke-width="1.9"></circle>
+<g transform="rotate(40 14 14)">
+<path d="M11.2 16.4C11 12.6 12.9 8.8 16.1 6.4C16.3 9.6 17 12.8 16.8 16.4A2.8 2.8 0 0 1 11.2 16.4Z" fill="#D0262D"></path>
+<circle cx="14" cy="16.3" r="1.7" fill="#3FAE52"></circle>
+<path d="M14 16.6l-.6 2.1" stroke="#3FAE52" stroke-width="1.1" stroke-linecap="round"></path>
+</g>
+</svg>
+          ChiliCompass
+        </span>
+        <div id="buy-form" class="stack">
+          <h1>Upgrade to ChiliCompass Pro</h1>
+          <ul class="benefits">
+            <li>Every export kept in your account, to download any time</li>
+          </ul>
+          <p><strong>$19 a month</strong> or <strong>$190 a year</strong> (2 months free).</p>
+          <button type="button" id="buy-checkout" class="button primary">Continue to checkout</button>
+          <p class="muted small-note">No account needed: after paying, you are signed in here. Checkout and billing by Gumroad, with a 14-day money-back guarantee.</p>
+          <a class="button outline" href="#/account?upgrade">Already have an account? Sign in first</a>
+        </div>
+        <div id="buy-done" class="stack" role="status" hidden>
+          <h1>Finish paying in the Gumroad tab</h1>
+          <p>Keep this page open. A few seconds after you pay, it signs you in on Pro.</p>
+          <p class="muted">You then confirm your email and choose a password.</p>
+          <a class="button outline" href="#/setup">Paid, but nothing happened? Use your license key</a>
+          <button type="button" id="buy-again" class="button outline">Open the checkout again</button>
+          <p class="muted small-note">Need help? Write to <a href="mailto:support@labuyo.app">support@labuyo.app</a>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- After a purchase without an account, when the buyer was not signed in by itself:
+         #/setup with the license key. See setup.ts. -->
+    <div id="setup-screen" class="center-screen sd-page" hidden>
+      <div class="card auth-card">
+        <span class="brand">
+          <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+<rect width="28" height="28" rx="6.2" fill="#1B2A4A"></rect>
+<circle cx="14" cy="14" r="10.4" fill="none" stroke="#fff" stroke-width="1.9"></circle>
+<g transform="rotate(40 14 14)">
+<path d="M11.2 16.4C11 12.6 12.9 8.8 16.1 6.4C16.3 9.6 17 12.8 16.8 16.4A2.8 2.8 0 0 1 11.2 16.4Z" fill="#D0262D"></path>
+<circle cx="14" cy="16.3" r="1.7" fill="#3FAE52"></circle>
+<path d="M14 16.6l-.6 2.1" stroke="#3FAE52" stroke-width="1.1" stroke-linecap="round"></path>
+</g>
+</svg>
+          ChiliCompass
+        </span>
+        <form id="setup-key-form" class="stack" method="post" action="#" novalidate>
+          <h1>Set up your account</h1>
+          <p class="muted">Paste the license key from your Gumroad receipt. Gumroad also shows it right after you pay.</p>
+          <label class="field">License key
+            <input id="setup-key" class="input" name="license-key" type="text" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" required />
+          </label>
+          <button type="submit" class="button primary">Continue</button>
+          <a class="button outline" href="#/signin">Already set up? Sign in</a>
+          <p class="muted small-note">Lost the key? Write to <a href="mailto:support@labuyo.app">support@labuyo.app</a> with your Gumroad order number.</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- First run: opened by the extension right after install. -->
+    <div id="welcome-screen" class="welcome" hidden>
+      <div class="welcome-inner sd-page" id="welcome-inner">
+        <div class="row-between" id="welcome-top">
+          <span class="brand">
+            <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+<rect width="28" height="28" rx="6.2" fill="#1B2A4A"></rect>
+<circle cx="14" cy="14" r="10.4" fill="none" stroke="#fff" stroke-width="1.9"></circle>
+<g transform="rotate(40 14 14)">
+<path d="M11.2 16.4C11 12.6 12.9 8.8 16.1 6.4C16.3 9.6 17 12.8 16.8 16.4A2.8 2.8 0 0 1 11.2 16.4Z" fill="#D0262D"></path>
+<circle cx="14" cy="16.3" r="1.7" fill="#3FAE52"></circle>
+<path d="M14 16.6l-.6 2.1" stroke="#3FAE52" stroke-width="1.1" stroke-linecap="round"></path>
+</g>
+</svg>
+            ChiliCompass
+          </span>
+          <a class="button outline sm" href="#/exports">Skip for now</a>
+        </div>
+        <div>
+          <h1 class="hero">Export your Sales Navigator searches in three steps</h1>
+          <p class="lead">ChiliCompass saves the leads or companies your Sales Navigator search or lead list shows, up to the 2,500 results LinkedIn lets one search show.</p>
+        </div>
+        <ol class="steps">
+          <li class="card">
+            <span class="step-number">1</span>
+            <h2>Pin ChiliCompass</h2>
+            <p class="muted">Click the puzzle piece next to the address bar, then the pin next to ChiliCompass, so it is always one click away.</p>
+          </li>
+          <li class="card">
+            <span class="step-number">2</span>
+            <h2>Open a search or lead list</h2>
+            <p class="muted">Set your filters in Sales Navigator as usual. A lead search or lead list exports leads; an account search exports companies.</p>
+            <a class="button primary fit" href="https://www.linkedin.com/sales/search/people" target="_blank" rel="noopener noreferrer">Open Sales Navigator</a>
+          </li>
+          <li class="card" id="step-export">
+            <div class="step-head">
+              <span class="step-number">
+                <span id="step-export-number">3</span>
+                <svg id="step-export-tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" hidden><path d="M5 12l5 5 9-10"></path></svg>
+              </span>
+              <span id="step-export-done" class="chip finished" hidden>Done</span>
+            </div>
+            <h2>Press Export</h2>
+            <p class="muted">The button sits at the bottom right of the Sales Navigator page. Download as CSV, Excel or JSON.</p>
+          </li>
+        </ol>
+        <div class="two-col">
+          <section class="card">
+            <h2>Free, with or without an account</h2>
+            <p class="muted">ChiliCompass is free, up to 2,500 rows a day to protect your LinkedIn account. An account keeps your exports, up to 10,000 rows, so you can download them any time.</p>
+            <div class="row" id="welcome-signed-out">
+              <a class="button primary" href="#/signup">Create an account</a>
+              <a class="button outline" href="#/signin">Sign in</a>
+            </div>
+            <div class="row" id="welcome-signed-in" hidden>
+              <a class="button primary" href="#/exports">Go to my exports</a>
+            </div>
+          </section>
+          <section class="card">
+            <h2>Before you start</h2>
+            <p class="muted">ChiliCompass pages through your Sales Navigator search for you, with pauses between pages. LinkedIn's User Agreement prohibits automated collection, and LinkedIn can restrict or close an account. You use ChiliCompass at your own risk. Not affiliated with LinkedIn.</p>
+            <h3>What ChiliCompass collects</h3>
+            <ul class="collects" id="welcome-collects">
+              <li>The leads and companies your Sales Navigator search shows you, saved in this browser.</li>
+              <li>If you sign in, those rows are uploaded to your ChiliCompass account.</li>
+              <li>Your email address, for signing in.</li>
+              <li>No browsing history, and nothing from other sites.</li>
+            </ul>
+            <p class="muted">Details: <a href="https://labuyo.app/chilicompass/privacy/" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://labuyo.app/chilicompass/terms/" target="_blank" rel="noopener">Terms</a></p>
+            <label class="check"><input type="checkbox" id="welcome-consent" /> I understand and accept this</label>
+            <p class="muted" id="welcome-consent-note"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signed in: side menu and pages. -->
+    <div id="app-screen" class="layout" hidden>
+      <aside class="side">
+        <span class="brand">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+<rect width="28" height="28" rx="6.2" fill="#1B2A4A"></rect>
+<circle cx="14" cy="14" r="10.4" fill="none" stroke="#fff" stroke-width="1.9"></circle>
+<g transform="rotate(40 14 14)">
+<path d="M11.2 16.4C11 12.6 12.9 8.8 16.1 6.4C16.3 9.6 17 12.8 16.8 16.4A2.8 2.8 0 0 1 11.2 16.4Z" fill="#D0262D"></path>
+<circle cx="14" cy="16.3" r="1.7" fill="#3FAE52"></circle>
+<path d="M14 16.6l-.6 2.1" stroke="#3FAE52" stroke-width="1.1" stroke-linecap="round"></path>
+</g>
+</svg>
+          ChiliCompass
+        </span>
+        <nav aria-label="Main" class="nav">
+          <a href="#/exports" id="nav-exports">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+            Exports</a>
+          <a href="#/account" id="nav-account">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+            Account</a>
+          <a href="#/welcome" id="nav-help">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"></path></svg>
+            Help</a>
+        </nav>
+        <div class="side-account">
+          <strong id="account-email"></strong>
+          <button type="button" id="sign-out" class="button side-sign-out">Sign out</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- Right after a purchase: is the email typed at checkout right? See setup.ts. -->
+        <section id="setup-box" class="card callout sd-page" hidden>
+          <h2>Is this your email?</h2>
+          <p class="muted">Your receipts and sign-in links go to <strong id="setup-email"></strong>. If it is wrong, change it now.</p>
+          <div class="row" id="setup-email-buttons">
+            <button type="button" id="setup-email-right" class="button primary">Yes, it's right</button>
+            <button type="button" id="setup-wrong-email" class="button outline">Change it</button>
+          </div>
+          <form id="setup-email-form" class="stack" method="post" action="#" novalidate hidden>
+            <label class="field">Your email
+              <input id="setup-new-email" class="input" name="email" type="email" autocomplete="email" required />
+            </label>
+            <div class="row"><button type="submit" class="button primary">Save</button><button type="button" id="setup-keep-email" class="button outline">Cancel</button></div>
+          </form>
+        </section>
+
+        <!-- Shown only when the extension is not connected to this account; see connect.ts. -->
+        <section id="connect-box" class="card callout sd-page" hidden>
+          <h2>Connect the ChiliCompass extension</h2>
+          <p id="connect-reason" class="muted"></p>
+          <button type="button" id="connect-button" class="button primary fit">Connect</button>
+        </section>
+
+        <section id="view-exports" class="stack sd-page" hidden>
+          <div class="page-head">
+            <h1>Exports</h1>
+            <p class="muted">Every export from the extension, leads and companies.</p>
+          </div>
+          <div class="toolbar" id="list-filters">
+            <div class="toolbar-filters">
+              <input type="search" class="input sm" id="name-search" placeholder="Filter exports..." aria-label="Filter exports by name" />
+              <!-- The chosen filters; the buttons below set them (filter-controls.ts). -->
+              <input type="hidden" id="date-filter" value="all" />
+              <input type="hidden" id="date-from" value="" />
+              <input type="hidden" id="date-to" value="" />
+              <input type="hidden" id="status-filter" value="" />
+              <span class="chip-wrap">
+                <button type="button" class="filter-chip" id="date-chip" aria-haspopup="dialog" aria-expanded="false" aria-controls="date-panel">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 5.3v5.4M5.3 8h5.4"></path></svg>Started<span class="chip-sep" aria-hidden="true"></span><span class="chip-badge" id="date-chip-value">Any time</span>
+                </button>
+                <div class="popover date-panel" id="date-panel" role="dialog" aria-label="Filter by start date" hidden>
+                  <div class="presets" role="group" aria-label="Periods">
+                    <button type="button" data-period="all">Any time</button>
+                    <button type="button" data-period="today">Today</button>
+                    <button type="button" data-period="week">Last 7 days</button>
+                    <button type="button" data-period="month">This month</button>
+                    <button type="button" data-period="last-month">Last month</button>
+                  </div>
+                  <div class="calendar-side">
+                    <calendar-range months="2" id="date-calendar" first-day-of-week="1">
+                      <svg slot="previous" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Previous month"><path d="M15 18l-6-6 6-6"></path></svg>
+                      <svg slot="next" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Next month"><path d="M9 18l6-6-6-6"></path></svg>
+                      <div class="months">
+                        <calendar-month></calendar-month>
+                        <calendar-month offset="1"></calendar-month>
+                      </div>
+                    </calendar-range>
+                    <div class="panel-foot">
+                      <span class="muted" id="date-picked">Pick a start and an end day</span>
+                      <span class="row">
+                        <button type="button" class="button outline sm" id="date-cancel">Cancel</button>
+                        <button type="button" class="button primary sm" id="date-apply" disabled>Apply</button>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </span>
+              <span class="chip-wrap">
+                <button type="button" class="filter-chip" id="status-chip" aria-haspopup="menu" aria-expanded="false" aria-controls="status-menu">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 5.3v5.4M5.3 8h5.4"></path></svg>Status<span class="chip-sep" aria-hidden="true"></span><span class="chip-badges" id="status-chip-value"></span>
+                </button>
+                <div class="popover menu status-menu" id="status-menu" role="menu" aria-label="Filter by status" hidden>
+                  <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="false" data-status="active"><span class="check" aria-hidden="true"></span>In progress<span class="facet"></span></button>
+                  <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="false" data-status="finished"><span class="check" aria-hidden="true"></span>Done<span class="facet"></span></button>
+                  <button type="button" class="menu-item" role="menuitemcheckbox" aria-checked="false" data-status="stopped"><span class="check" aria-hidden="true"></span>Stopped<span class="facet"></span></button>
+                  <div class="menu-sep" id="status-clear-sep"></div>
+                  <button type="button" class="menu-item center" id="status-clear" hidden>Clear filters</button>
+                </div>
+              </span>
+              <label class="chip-wrap">
+                <span class="sr-only">Type</span>
+                <select class="filter-chip filter-select" id="kind-filter" aria-label="Filter by type">
+                  <option value="all">All types</option>
+                  <option value="lead">Leads</option>
+                  <option value="account">Companies</option>
+                </select>
+              </label>
+              <button type="button" class="button ghost sm" id="clear-filters" hidden>Reset<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path></svg></button>
+            </div>
+            <div class="toolbar-end">
+              <span id="updated" class="muted updated"></span>
+              <label class="select-label">
+                <span class="sr-only">File type</span>
+                <select id="file-type" class="select sm" aria-label="File type">
+                  <option value="csv">CSV</option>
+                  <option value="xlsx">Excel</option>
+                  <option value="json">JSON</option>
+                </select>
+              </label>
+              <button id="refresh" class="button outline sm">Refresh</button>
+            </div>
+          </div>
+          <p id="filter-empty" class="card muted" hidden>No exports match these filters.</p>
+          <div id="empty" class="card" hidden>
+            <h2>No exports yet</h2>
+            <p class="muted">Open a Sales Navigator search, press Export at the bottom right, and the export appears here while it runs.</p>
+            <a class="button primary fit" href="https://www.linkedin.com/sales/search/people" target="_blank" rel="noopener noreferrer">Open Sales Navigator</a>
+          </div>
+          <div class="table-box" id="list-box">
+            <div class="bulk-bar list-bar" id="bulk-bar" hidden>
+              <span id="bulk-count"></span>
+              <span class="row end">
+                <button class="button ghost sm" id="bulk-clear">Clear</button>
+                <button class="button outline sm destructive-text" id="bulk-delete">Delete selected</button>
+                <button class="button primary sm" id="bulk-download">Download selected</button>
+              </span>
+            </div>
+            <table>
+              <thead>
+                <tr><th class="pick-cell"><input type="checkbox" class="pick" id="pick-all-exports" aria-label="Select all exports" /></th><th>Name</th><th>Status</th><th>Leads</th><th>Started</th><th class="right"><span class="sr-only">Actions</span></th></tr>
+              </thead>
+              <tbody id="list"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Help: the welcome guide is moved here when signed in (placeWelcome in main.ts). -->
+        <section id="view-help" hidden></section>
+
+        <section id="view-account" class="stack sd-page" hidden>
+          <div class="page-head">
+            <h1>Account</h1>
+            <p class="muted">Your sign-in and the extension in this browser.</p>
+          </div>
+          <div class="card">
+            <h2>Account</h2>
+            <div class="row-between"><span class="muted">Email</span><span class="detail-value"><strong id="account-email-detail"></strong><button type="button" id="change-email" class="button outline sm" aria-label="Change email">Change</button></span></div>
+            <p id="email-waiting" class="muted detail-note" role="status" hidden></p>
+            <form id="change-email-form" class="stack detail-form" method="post" action="#" novalidate hidden>
+              <label class="field">New email
+                <input id="change-email-new" class="input" name="email" type="email" autocomplete="email" required />
+              </label>
+              <p class="muted">We send a link to both your old and your new email. The change is made once you open both.</p>
+              <div class="row"><button type="submit" class="button primary">Send links</button><button type="button" class="button outline" data-close-details>Cancel</button></div>
+            </form>
+            <div class="row-between"><span class="muted">Password</span><span class="detail-value"><span id="password-state"></span><button type="button" id="change-password" class="button outline sm">Change</button></span></div>
+            <form id="change-password-form" class="stack detail-form" method="post" action="#" novalidate hidden>
+              <input id="change-password-user" name="email" type="email" autocomplete="username" hidden />
+              <label class="field" id="current-password-field">Current password
+                <input id="current-password" class="input" name="current-password" type="password" autocomplete="current-password" required />
+              </label>
+              <label class="field">New password (8 or more characters)
+                <input id="changed-password" class="input" name="new-password" type="password" autocomplete="new-password" minlength="8" required />
+              </label>
+              <p class="muted">Other browsers are signed out when you save.</p>
+              <div class="row"><button type="submit" class="button primary">Save password</button><button type="button" class="button outline" data-close-details>Cancel</button><button type="button" id="forgot-current" class="button outline">Forgot it? Email me a link</button></div>
+            </form>
+            <div class="row-between"><span class="muted">Extension</span><span id="extension-status"></span></div>
+          </div>
+          <!-- Shown only when payments are on (GUMROAD in lib/config.ts); filled in by billing-view.ts. -->
+          <div id="billing" class="card" hidden>
+            <h2>Plan</h2>
+            <div id="billing-free" class="stack" hidden>
+              <p><strong>ChiliCompass Pro</strong></p>
+              <ul class="benefits">
+                <li>Every export kept in your account, to download any time</li>
+              </ul>
+              <p><strong>$19 a month</strong> or <strong>$190 a year</strong> (2 months free).</p>
+              <button id="upgrade" class="button primary fit">Upgrade to Pro</button>
+              <p class="muted">Checkout and billing by Gumroad, with a 14-day money-back guarantee. Cancel any time from this page.</p>
+              <form id="license-form" class="stack" novalidate>
+                <label for="license-key" class="muted">Already bought Pro? Paste the license key from your Gumroad receipt.</label>
+                <div class="license-row">
+                  <input id="license-key" class="input" name="license-key" type="text" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
+                  <button type="submit" id="activate-license" class="button outline">Activate</button>
+                </div>
+              </form>
+            </div>
+            <div id="billing-pro" class="stack" hidden>
+              <div class="row-between"><span class="muted">Subscription</span><span id="billing-status"></span></div>
+              <div class="row-between" id="billing-period-row"><span class="muted">Billing</span><span id="billing-period"></span></div>
+              <div class="row-between" id="billing-date-row"><span class="muted">Pro until</span><span id="billing-date"></span></div>
+              <button id="manage-subscription" class="button outline fit">Manage subscription</button>
+            </div>
+            <p id="billing-progress" class="muted" role="status"></p>
+          </div>
+          <!-- Kept quiet on purpose: deleting is rare and cannot be undone. The dialog asks to type DELETE. -->
+          <p class="quiet-zone"><button type="button" id="delete-account" class="button outline sm quiet">Delete account</button></p>
+        </section>
+
+        <footer class="muted">Not affiliated with LinkedIn. · <a href="https://labuyo.app/chilicompass/terms/" target="_blank" rel="noopener">Terms</a> · <a href="https://labuyo.app/chilicompass/privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="./third-party-notices.txt" target="_blank" rel="noopener">Open-source licences</a></footer>
+      </main>
+    </div>
+    <!-- Confirms Stop and Delete; filled in by dialog.ts. -->
+    <dialog id="confirm-dialog" class="dialog sd-page" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+      <div class="stack">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-body" class="muted"></p>
+        <label class="field" id="confirm-typed-field" hidden>
+          <span id="confirm-typed-label"></span>
+          <input id="confirm-typed" class="input" type="text" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="row end">
+          <button type="button" id="confirm-keep" class="button outline"></button>
+          <button type="button" id="confirm-act" class="button destructive"></button>
+        </div>
+      </div>
+    </dialog>
+
+  </body>
 </html>
